@@ -36,7 +36,7 @@ jobs:
 
   build:
     needs: setup
-    runs-on: macos-26
+    runs-on: macos-15
     strategy:
       matrix:
         scheme: ${{ fromJson(needs.setup.outputs.matrix) }}
