@@ -1,0 +1,148 @@
+#import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
+#import <objc/runtime.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Logging is OFF by default: opening/appending/closing a file on the main thread for
+// every message is expensive on low-end devices. Enable with the pref
+// `ngkhoi.26home.debugLogging` (read once per process).
+static inline BOOL Home26LogEnabled(void) {
+    static BOOL enabled = NO;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        Boolean exists = false;
+        Boolean v = CFPreferencesGetAppBooleanValue(CFSTR("ngkhoi.26home.debugLogging"), CFSTR("com.ngkhoi.26home"), &exists);
+        enabled = (exists && v);
+    });
+    return enabled;
+}
+
+static inline void Home26LogToFile(NSString *msg) {
+    NSString *logPath = @"/var/tmp/26home_dump.txt";
+    // Cap the file (512 KB) so it can never fill the disk.
+    NSDictionary *attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:logPath error:nil];
+    if ([attrs fileSize] > 512 * 1024) {
+        [[NSFileManager defaultManager] removeItemAtPath:logPath error:nil];
+    }
+    NSFileHandle *fileHandle = [NSFileHandle fileHandleForWritingAtPath:logPath];
+    if (!fileHandle) {
+        [msg writeToFile:logPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    } else {
+        [fileHandle seekToEndOfFile];
+        [fileHandle writeData:[[msg stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding]];
+        [fileHandle closeFile];
+    }
+}
+
+static inline void Home26Log(NSString *format, ...) {
+    if (!Home26LogEnabled()) return;
+    va_list args;
+    va_start(args, format);
+    NSString *msg = [[NSString alloc] initWithFormat:format arguments:args];
+    va_end(args);
+
+    NSLog(@"[26Home] %@", msg);
+
+    NSString *fileMsg = [NSString stringWithFormat:@"[%@] %@", [NSDate date], msg];
+    Home26LogToFile(fileMsg);
+}
+
+static inline void Home26DumpClass(Class cls) {
+    if (!cls) {
+        Home26Log(@"[DUMP ERROR] Attempted to dump nil class.");
+        return;
+    }
+
+    NSMutableString *dump = [NSMutableString stringWithFormat:@"\n\n=================================\n"];
+    [dump appendFormat:@"CLASS DUMP: %@\n", NSStringFromClass(cls)];
+    [dump appendString:@"=================================\n"];
+
+    unsigned int count = 0;
+
+    objc_property_t *properties = class_copyPropertyList(cls, &count);
+    [dump appendFormat:@"\n--- Properties (%u) ---\n", count];
+    for (unsigned int i = 0; i < count; i++) {
+        [dump appendFormat:@"@property %s %s;\n", property_getName(properties[i]), property_getAttributes(properties[i])];
+    }
+    free(properties);
+
+    Ivar *ivars = class_copyIvarList(cls, &count);
+    [dump appendFormat:@"\n--- Ivars (%u) ---\n", count];
+    for (unsigned int i = 0; i < count; i++) {
+        [dump appendFormat:@"%s %s;\n", ivar_getName(ivars[i]), ivar_getTypeEncoding(ivars[i])];
+    }
+    free(ivars);
+
+    Method *methods = class_copyMethodList(cls, &count);
+    [dump appendFormat:@"\n--- Instance Methods (%u) ---\n", count];
+    for (unsigned int i = 0; i < count; i++) {
+        [dump appendFormat:@"- %s;\n", sel_getName(method_getName(methods[i]))];
+    }
+    free(methods);
+
+    Method *classMethods = class_copyMethodList(object_getClass((id)cls), &count);
+    [dump appendFormat:@"\n--- Class Methods (%u) ---\n", count];
+    for (unsigned int i = 0; i < count; i++) {
+        [dump appendFormat:@"+ %s;\n", sel_getName(method_getName(classMethods[i]))];
+    }
+    free(classMethods);
+
+    [dump appendString:@"\n=================================\n"];
+
+    Home26Log(@"%@", dump);
+}
+
+static inline void Home26DumpViewHierarchy(UIView *view) {
+    if (!view) {
+        Home26Log(@"[DUMP ERROR] Attempted to dump nil view.");
+        return;
+    }
+
+    Home26Log(@"\n\n=== VIEW HIERARCHY DUMP ===\n%@\n===========================", [view performSelector:@selector(recursiveDescription)]);
+}
+
+#import <mach-o/dyld.h>
+#import <sys/utsname.h>
+
+static inline void Home26GenerateDiagnosticsReport(void) {
+    if (!Home26LogEnabled()) return;
+    NSMutableString *report = [NSMutableString stringWithString:@"\n\n=== 26Home Diagnostics ===\n"];
+
+    struct utsname systemInfo;
+    uname(&systemInfo);
+    [report appendFormat:@"Device Model: %s\n", systemInfo.machine];
+    [report appendFormat:@"iOS Version: %@\n", [[UIDevice currentDevice] systemVersion]];
+
+    [report appendString:@"\n--- Current Tweak Preferences ---\n"];
+    NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:@"com.ngkhoi.26home"];
+    [report appendFormat:@"%@\n", [[defaults dictionaryRepresentation] description]];
+
+    [report appendString:@"\n--- Loaded Tweak Dylibs ---\n"];
+    uint32_t count = _dyld_image_count();
+    for (uint32_t i = 0; i < count; i++) {
+        const char *imageName = _dyld_get_image_name(i);
+        if (imageName) {
+            NSString *name = [NSString stringWithUTF8String:imageName];
+
+            if ([name containsString:@"/Library/MobileSubstrate/DynamicLibraries"] ||
+                [name containsString:@"/var/jb/"] ||
+                [name containsString:@"/TweakInject/"]) {
+                [report appendFormat:@"- %@\n", [name lastPathComponent]];
+            }
+        }
+    }
+
+    [report appendString:@"=================================\n"];
+
+    NSString *diagPath = @"/var/tmp/26home_diagnostics.txt";
+    [report writeToFile:diagPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
+
+    Home26Log(@"[Diagnostics] Successfully saved report to %@", diagPath);
+}
+
+#ifdef __cplusplus
+}
+#endif

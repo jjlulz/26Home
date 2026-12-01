@@ -1,0 +1,7 @@
+#!/bin/sh
+# Clean up our state on removal/purge.
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    rm -f /var/mobile/Library/Preferences/ngkhoi.26home.guard /var/mobile/Library/Preferences/ngkhoi.26home.guard.tmp
+    rm -rf /var/mobile/Library/26Home /var/mobile/Library/Caches/ngkhoi.26home.icons 2>/dev/null
+fi
+exit 0

@@ -1,0 +1,31 @@
+#!/bin/sh
+
+# Rootful (iOS 12 jailbreaks) installs to /Library; rootless to /var/jb/Library.
+if [ -d "/var/jb/Library/Application Support/26Home" ]; then
+    ROOT="/var/jb"
+else
+    ROOT=""
+fi
+SUPPORT="$ROOT/Library/Application Support/26Home"
+
+mkdir -p "$SUPPORT/IconPacks"
+if [ -d "$SUPPORT/SolidGlass" ] && [ ! -d "$SUPPORT/IconPacks/SolidGlass" ]; then
+    cp -a "$SUPPORT/SolidGlass" "$SUPPORT/IconPacks/SolidGlass"
+fi
+
+# World-readable, owner-writable (the old 777 was unnecessary).
+chmod -R u=rwX,go=rX "$SUPPORT" 2>/dev/null
+chown -R mobile:mobile "$SUPPORT" 2>/dev/null
+
+# Fresh install/upgrade: reset crash-loop state and any stale kill-switch so the new
+# build gets a clean first launch. Create /var/mobile/Library/26Home/DISABLE (e.g. over
+# SSH) at any time to stop 26Home loading without removing it.
+rm -f /var/mobile/Library/Preferences/ngkhoi.26home.guard /var/mobile/Library/Preferences/ngkhoi.26home.guard.tmp
+mkdir -p /var/mobile/Library/26Home
+chown mobile:mobile /var/mobile/Library/26Home 2>/dev/null
+rm -f /var/mobile/Library/26Home/DISABLE
+
+# Drop icon caches produced by older builds (their format/keys may differ).
+rm -rf /var/mobile/Library/Caches/ngkhoi.26home.icons 2>/dev/null
+
+exit 0
