@@ -133,4 +133,3 @@ jobs:
             > A nightly build is basically the next update partially done. Additionally, this build might have the old version number but the code itself has the latest commit.
           prerelease: true
           token: ${{ secrets.GITHUB_TOKEN }}
->>>>>>> 23eb2ca (iOS 12 second pass)
