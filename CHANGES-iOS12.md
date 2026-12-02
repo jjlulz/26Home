@@ -26,6 +26,11 @@
 * Memory-warning handlers purge regenerable caches. Unused Metal link removed.
 * Stops forcing icon `alpha = 1` / label visibility on every layout (it fought system animations); only undoes what it changed.
 
+## 3b. Second pass (iOS 13+ API audit)
+* Re-scanned every source for iOS 13+ classes/selectors/constants. The only ones left are inside runtime version checks, and those checks no longer use `@available` (which needs a compiler runtime symbol); they use `H26OSMajorVersion()`.
+* Hook groups for classes that do not exist on iOS 12 are no longer installed at all: widgets (iOS 14+), edit-mode buttons/page management (iOS 14+), `SBHIconManager` (iOS 13+), Spotlight image classes (iOS 13+).
+* Clock-icon hand recolouring (called from 12 hooks, some every second, for every icon view) is now throttled per view (2 s in Lite mode).
+
 ## 4. Known limits on iOS 12
 * No on-home-screen customization menu (its entry buttons are iOS 14+ classes). Use Settings > 26Home.
 * No live glass icons / Liquid Glass menu effects. Clear/Tinted icons still use the generated artwork.

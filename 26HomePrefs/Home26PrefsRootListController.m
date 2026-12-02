@@ -83,7 +83,7 @@
     UIImageView *iconView = [[UIImageView alloc] initWithImage:icon];
     iconView.frame = shadowContainer.bounds;
     iconView.layer.cornerRadius = 19;
-    if (@available(iOS 13.0, *)) {
+    if ((H26OSMajorVersion() >= 13)) {
         H26SetCornerCurve(iconView.layer, YES);
     }
     iconView.clipsToBounds = YES;

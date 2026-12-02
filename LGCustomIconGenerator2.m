@@ -626,7 +626,7 @@ static NSString *ExtractBundleIDFromIconFilename(NSString *filename) {
 - (void)_resolveEffectiveStyle:(NSString **)outEffectiveStyle isDarkTheme:(BOOL *)outIsDarkTheme {
     NSString *style = g_iconStyle ?: @"Default";
     BOOL isSystemDark = NO;
-    if (@available(iOS 13.0, *)) {
+    if ((H26OSMajorVersion() >= 13)) {
         isSystemDark = ([UIScreen mainScreen].traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark);
     }
 

@@ -133,7 +133,7 @@ UIWindow *GetWallpaperWindow(void) {
 }
 
 UIWindow *Home26GetKeyWindow(void) {
-    if (@available(iOS 13.0, *)) {
+    if ((H26OSMajorVersion() >= 13)) {
         for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
             if ([scene isKindOfClass:[UIWindowScene class]]) {
                 UIWindowScene *ws = (UIWindowScene *)scene;

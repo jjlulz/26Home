@@ -243,6 +243,8 @@ void _26home_recursivelyApplyWidgetTint(UIView *view) {
     }
 }
 
+%group WidgetHooks14
+
 %hook SBHShadowedWidgetView
 
 - (void)layoutSubviews {
@@ -270,6 +272,12 @@ void _26home_recursivelyApplyWidgetTint(UIView *view) {
 
 %end
 
+%end
+
 void Home26InitBadgesAndWidgetsHooks(void) {
     %init();
+    // Widgets do not exist before iOS 14: do not even attempt to hook their classes.
+    if (H26OSMajorVersion() >= 14) {
+        %init(WidgetHooks14);
+    }
 }

@@ -220,7 +220,7 @@
 
         cell.imageView.layer.cornerRadius = 7.0;
         cell.imageView.clipsToBounds = YES;
-        if (@available(iOS 13.0, *)) {
+        if ((H26OSMajorVersion() >= 13)) {
             H26SetCornerCurve(cell.imageView.layer, YES);
         }
     }

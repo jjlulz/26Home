@@ -914,7 +914,7 @@ static inline __attribute__((unused)) UIImage *LGCreateScaleButtonImage(BOOL isL
         self.layer.borderWidth = 0.5;
         self.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.35].CGColor;
 
-        if (@available(iOS 13.0, *)) {
+        if ((H26OSMajorVersion() >= 13)) {
             H26SetCornerCurve(self.layer, YES);
             H26SetCornerCurve(_blurView.layer, YES);
             H26SetCornerCurve(_glassView.layer, YES);
@@ -958,7 +958,7 @@ static inline __attribute__((unused)) UIImage *LGCreateScaleButtonImage(BOOL isL
     save26Pref(@"ngkhoi.26home.dimWallpaper", @(next));
 
     UIImageSymbolConfiguration *config = [H26Compat symbolConfigurationWithPointSize:20 weight:UIFontWeightMedium];
-    if (@available(iOS 15.0, *)) {
+    if ((H26OSMajorVersion() >= 15)) {
 
         UIImageSymbolConfiguration *colorConfig = [UIImageSymbolConfiguration configurationWithHierarchicalColor:(next ? [UIColor whiteColor] : [UIColor colorWithWhite:1.0 alpha:0.5])];
         config = [config configurationByApplyingConfiguration:colorConfig];
@@ -1540,7 +1540,7 @@ static inline __attribute__((unused)) UIImage *LGCreateScaleButtonImage(BOOL isL
         BOOL isLarge = [defaults boolForKey:@"ngkhoi.26home.largeIcons"];
 
         UIImageSymbolConfiguration *config = [H26Compat symbolConfigurationWithPointSize:20 weight:UIFontWeightMedium];
-        if (@available(iOS 15.0, *)) {
+        if ((H26OSMajorVersion() >= 15)) {
             UIImageSymbolConfiguration *colorConfig = [UIImageSymbolConfiguration configurationWithHierarchicalColor:(isDimmed ? [UIColor whiteColor] : [UIColor colorWithWhite:1.0 alpha:0.5])];
             config = [config configurationByApplyingConfiguration:colorConfig];
         }

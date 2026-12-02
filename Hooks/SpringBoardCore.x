@@ -127,6 +127,8 @@
 
 %end
 
+%group IconManager13
+
 %hook SBHIconManager
 
 - (void)setEditing:(BOOL)editing withFeedbackBehavior:(id)behavior {
@@ -202,6 +204,8 @@
         notifyAllIconsVisibilityChanged();
     });
 }
+
+%end
 
 %end
 
@@ -309,7 +313,7 @@ static UIImage *Home26GenerateNotificationIcon(UIImage *image, NSString *bundleI
 
 - (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
     %orig;
-    if (@available(iOS 13.0, *)) {
+    if ((H26OSMajorVersion() >= 13)) {
         if ([self.traitCollection hasDifferentColorAppearanceComparedToTraitCollection:previousTraitCollection]) {
             NSString *style = g_iconStyle ?: @"Default";
             NSString *themeMode = g_themeMode ?: @"Auto";
@@ -334,4 +338,8 @@ static UIImage *Home26GenerateNotificationIcon(UIImage *image, NSString *bundleI
 
 void Home26InitSpringBoardCoreHooks(void) {
     %init();
+    // SBHIconManager was introduced in iOS 13.
+    if (H26OSMajorVersion() >= 13) {
+        %init(IconManager13);
+    }
 }

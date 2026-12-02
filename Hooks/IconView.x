@@ -173,8 +173,14 @@ static void applyClockHandsInversion(CALayer *layer, BOOL apply, CGSize parentBo
     }
 }
 
+static const char kH26ClockStampKey = 0;
 static void updateClockHandsInversionForView(UIView *view) {
     if (!view) return;
+    // Called from ~12 hooks, some every second, for every icon view. Throttle per view.
+    CFTimeInterval nowT = CACurrentMediaTime();
+    NSNumber *lastT = objc_getAssociatedObject(view, &kH26ClockStampKey);
+    if (lastT && (nowT - lastT.doubleValue) < (H26IsLiteMode() ? 2.0 : 0.2)) return;
+    objc_setAssociatedObject(view, &kH26ClockStampKey, @(nowT), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     id icon = nil;
     if ([view respondsToSelector:@selector(icon)]) {
         icon = [view performSelector:@selector(icon)];

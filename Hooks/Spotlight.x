@@ -194,7 +194,7 @@ void Home26RegisterSpotlightNotifications(void) {
 
 void Home26InitSpotlightHooks(void) {
     Home26RegisterSpotlightNotifications();
-    if (objc_getClass("SearchUIAppIconImage") || objc_getClass("SearchUIImage")) {
+    if (H26HasiOS13APIs() && (objc_getClass("SearchUIAppIconImage") || objc_getClass("SearchUIImage"))) {
         %init(SearchUIHooks);
     }
 }

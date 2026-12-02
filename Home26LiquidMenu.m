@@ -201,7 +201,7 @@ static const CFTimeInterval kCloseDuration = 0.5625;
     [self addSubview:self.clipView];
 
     UIBlurEffect *blurEffect = nil;
-    if (@available(iOS 13.0, *)) {
+    if ((H26OSMajorVersion() >= 13)) {
         blurEffect = [UIBlurEffect effectWithStyle:H26SafeBlurStyle(UIBlurEffectStyleSystemUltraThinMaterialDark)];
     } else {
         blurEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleDark];

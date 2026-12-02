@@ -18,7 +18,7 @@ static CGRect getStandardEditingButtonFrame(UIView *button) {
         w = [UIApplication sharedApplication].keyWindow ?: [UIApplication sharedApplication].windows.firstObject;
 #pragma clang diagnostic pop
     }
-    if (@available(iOS 11.0, *)) {
+    if ((H26OSMajorVersion() >= 11)) {
         if (w) {
             safeAreaTop = w.safeAreaInsets.top;
         }
@@ -146,7 +146,7 @@ static void updateLiquidGlassLayout(UIView *button) {
     if (self.window) {
         replaceMaterialViewWithLiquidGlass(self, 8.0);
 
-        if (@available(iOS 14.0, *)) {
+        if ((H26OSMajorVersion() >= 14)) {
             self.showsMenuAsPrimaryAction = NO;
             self.menu = nil;
         }
@@ -731,5 +731,7 @@ static void updateLiquidGlassLayoutForPageCheckbox(UIView *checkbox) {
 %end
 
 void Home26InitEditingButtonsHooks(void) {
+    // Every class hooked here (SBHEditingWidgetButton, SBHPageManagement*, ...) is iOS 14+.
+    if (H26OSMajorVersion() < 14) return;
     %init();
 }
